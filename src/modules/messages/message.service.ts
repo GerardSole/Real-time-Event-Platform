@@ -12,6 +12,7 @@ import type { EventBus } from '../../gateway/event.bus';
 import { hasPermission, Permission, SystemRole } from '../../shared/rbac/roles';
 import { AuditEventType } from '../audit/audit.types';
 import type { AuditLogService } from '../audit/audit.service';
+import { messagesSentTotal } from '../../config/metrics';
 
 export class MessageService {
   constructor(
@@ -42,6 +43,7 @@ export class MessageService {
     if (!access.memberRole) throw new AppError(403, 'Must be a channel member to send messages', 'NOT_MEMBER');
 
     const message = await this.repo.create(channelId, actor.id, input.content);
+    messagesSentTotal.inc();
 
     this.eventBus?.publish('message.created', {
       id: message.id,

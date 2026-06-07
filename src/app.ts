@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import Fastify, { FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
@@ -11,10 +12,13 @@ import { channelRoutes } from './modules/channels';
 import { messageRoutes } from './modules/messages';
 import { auditRoutes } from './modules/audit';
 import { adminRoutes } from './modules/admin';
+import { metricsRoutes } from './modules/metrics';
+import { httpRequestsTotal, httpRequestDuration } from './config/metrics';
 import './shared/types'; // apply FastifyRequest.user augmentation
 
 export function buildApp(): FastifyInstance {
   const app = Fastify({
+    genReqId: () => randomUUID(),
     logger: {
       level: env.NODE_ENV === 'test' ? 'silent' : 'info',
       ...(env.NODE_ENV === 'development' && {
@@ -28,6 +32,18 @@ export function buildApp(): FastifyInstance {
 
   app.register(helmet);
   app.register(cors, { origin: env.NODE_ENV !== 'production' });
+
+  app.addHook('onResponse', (req, reply, done) => {
+    const route = (req.routeOptions as { url?: string })?.url ?? 'unmatched';
+    const labels = {
+      method: req.method,
+      route,
+      status_code: String(reply.statusCode),
+    };
+    httpRequestsTotal.inc(labels);
+    httpRequestDuration.observe(labels, reply.elapsedTime / 1000);
+    done();
+  });
 
   app.register(swagger, {
     openapi: {
@@ -73,6 +89,7 @@ export function buildApp(): FastifyInstance {
     return reply.status(500).send({ error: 'INTERNAL_ERROR', message: 'Internal server error' });
   });
 
+  app.register(metricsRoutes);
   app.register(healthRoutes, { prefix: '/api/v1' });
   app.register(authRoutes, { prefix: '/api/v1/auth' });
   app.register(channelRoutes, { prefix: '/api/v1/channels' });

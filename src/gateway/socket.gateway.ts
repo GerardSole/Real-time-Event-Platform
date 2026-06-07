@@ -5,6 +5,7 @@ import { env } from '../config/env';
 import { redis } from '../config/redis';
 import { EventBus } from './event.bus';
 import { connectionStore } from './connection.store';
+import { usersOnlineTotal } from '../config/metrics';
 import type {
   ClientToServerEvents,
   ServerToClientEvents,
@@ -43,7 +44,9 @@ export function initSocketGateway(httpServer: HttpServer, bus: EventBus): AppSoc
   io.on('connection', (socket) => {
     if (socket.data.user) {
       connectionStore.increment();
-      redis.sadd(PRESENCE_KEY, socket.data.user.id).catch(() => {});
+      redis.sadd(PRESENCE_KEY, socket.data.user.id)
+        .then((added) => { if (added) usersOnlineTotal.inc(); })
+        .catch(() => {});
     }
 
     socket.on('channel.join', (channelId) => {
@@ -57,7 +60,9 @@ export function initSocketGateway(httpServer: HttpServer, bus: EventBus): AppSoc
     socket.on('disconnect', () => {
       if (socket.data.user) {
         connectionStore.decrement();
-        redis.srem(PRESENCE_KEY, socket.data.user.id).catch(() => {});
+        redis.srem(PRESENCE_KEY, socket.data.user.id)
+          .then((removed) => { if (removed) usersOnlineTotal.dec(); })
+          .catch(() => {});
       }
     });
   });
