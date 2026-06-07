@@ -5,6 +5,7 @@ import DashboardPage from './pages/DashboardPage';
 import UsersPage from './pages/UsersPage';
 import ChannelsPage from './pages/ChannelsPage';
 import AuditLogsPage from './pages/AuditLogsPage';
+import MetricsPage from './pages/MetricsPage';
 import Layout from './components/Layout';
 import type { ReactNode } from 'react';
 
@@ -39,6 +40,10 @@ export default function App() {
         <Route
           path="/audit-logs"
           element={<ProtectedRoute><AuditLogsPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/metrics"
+          element={<ProtectedRoute><MetricsPage /></ProtectedRoute>}
         />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
