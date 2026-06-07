@@ -1,3 +1,5 @@
+import { isDemoMode, mockLiveMetrics } from '../demo/data';
+
 const BASE = '/prometheus/api/v1';
 
 async function instant(expr: string): Promise<number | null> {
@@ -22,6 +24,7 @@ export interface LiveMetrics {
 }
 
 export async function getLiveMetrics(): Promise<LiveMetrics> {
+  if (isDemoMode()) return mockLiveMetrics();
   const [requestRate, p95Latency, errorRate, messageRate] = await Promise.all([
     instant('sum(rate(rtep_http_requests_total[1m]))'),
     instant(

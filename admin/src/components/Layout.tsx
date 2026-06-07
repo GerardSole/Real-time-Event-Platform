@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { isDemoMode, exitDemo } from '../demo/data';
 
 const nav = [
   {
@@ -53,8 +54,15 @@ const nav = [
 export default function Layout({ children }: { children: ReactNode }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const demo = isDemoMode();
 
   const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const handleExitDemo = () => {
+    exitDemo();
     logout();
     navigate('/login');
   };
@@ -103,8 +111,19 @@ export default function Layout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main */}
-      <main className="flex-1 overflow-y-auto">
-        <div className="max-w-7xl mx-auto px-6 py-8">
+      <main className="flex-1 overflow-y-auto flex flex-col">
+        {demo && (
+          <div className="flex-shrink-0 bg-amber-400 text-amber-900 px-6 py-2 flex items-center justify-between text-sm font-medium">
+            <span>Demo mode — using fake data, no backend required</span>
+            <button
+              onClick={handleExitDemo}
+              className="ml-4 px-3 py-1 bg-amber-900 text-amber-50 rounded text-xs font-semibold hover:bg-amber-800 transition-colors"
+            >
+              Exit Demo
+            </button>
+          </div>
+        )}
+        <div className="flex-1 max-w-7xl mx-auto w-full px-6 py-8">
           {children}
         </div>
       </main>

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login as loginRequest } from '../api/auth';
 import { useAuth } from '../contexts/AuthContext';
+import { enterDemo } from '../demo/data';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -93,6 +94,20 @@ export default function LoginPage() {
               {loading ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
+
+          <div className="mt-4 pt-4 border-t border-gray-100">
+            <button
+              type="button"
+              onClick={() => {
+                enterDemo();
+                login('demo-token');
+                navigate('/dashboard');
+              }}
+              className="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-700 text-sm font-medium rounded-lg border border-amber-200 transition-colors"
+            >
+              Try Demo — no account needed
+            </button>
+          </div>
         </div>
 
         <p className="text-center text-xs text-gray-400 mt-6">
