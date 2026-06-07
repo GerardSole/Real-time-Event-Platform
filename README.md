@@ -30,7 +30,6 @@
 - [Docker Setup](#docker-setup)
 - [Development Workflow](#development-workflow)
 - [Observability](#observability)
-- [Screenshots](#screenshots)
 - [Future Improvements](#future-improvements)
 
 ---
@@ -556,24 +555,7 @@ In development, logs are pretty-printed via `pino-pretty`.
 
 ### Grafana Dashboard
 
-The **RTEP Overview** dashboard is auto-provisioned at `http://localhost:3001` (admin/admin):
-
-![Grafana Dashboard](docs/screenshots/grafana-dashboard.png)
-
----
-
-## Screenshots
-
-> _Screenshots will be added once the full Docker stack is running._
-
-| Screen | Description |
-|---|---|
-| ![Dashboard](docs/screenshots/admin-dashboard.png) | Admin dashboard — platform stats |
-| ![Users](docs/screenshots/admin-users.png) | User management with role filter |
-| ![Channels](docs/screenshots/admin-channels.png) | Channel overview with metrics |
-| ![Audit Logs](docs/screenshots/admin-audit-logs.png) | Audit log browser |
-| ![Metrics](docs/screenshots/admin-metrics.png) | Live metrics from Prometheus |
-| ![Grafana](docs/screenshots/grafana-dashboard.png) | Grafana — HTTP traffic panels |
+The **RTEP Overview** dashboard is auto-provisioned at `http://localhost:3001` (admin/admin).
 
 ---
 
